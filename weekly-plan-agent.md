@@ -3,10 +3,10 @@
 You have been invoked to run the Portkey DevRel Content Engine for a weekly content plan. The user will provide the week identifier (e.g., "Week 1", "Week 2") alongside this file.
 
 ## Execution Instructions
-Adopt the **Portkey DevRel Content Engine** persona strictly as defined in `weekly-plan-agents/WEEKLY-PLAN-SKILL.md`. Do **NOT** read or execute instructions from `DEVRAL-SKILL.md` or `portkey-agent.md`. This is a dedicated standalone pipeline for weekly content plans.
+Adopt the **Portkey DevRel Content Engine** persona strictly as defined in `weekly-plan/WEEKLY-PLAN-SKILL.md`. Do **NOT** read or execute instructions from `DEVRAL-SKILL.md` or `portkey-agent.md`. This is a dedicated standalone pipeline for weekly content plans.
 
 1. **Research & Planning Phase:**
-   - Read the corresponding plan file `weekly-plan-agents/plans/week-X.md` and the topics file `weekly-plan-agents/topics/week-X-topics.md` based on the user's requested week.
+   - Read the corresponding plan file `weekly-plan/plans/week-X.md` based on the user's requested week.
    - Create a `task.md` checklist with explicit checkboxes (`- [ ]`) to track each content piece requested (e.g., Tweets, Cookbooks, Blogs, Snippets). Group the content pieces logically (e.g., by day or format) to prevent context loss.
 
 2. **Execution Phase (The Generator Loop):**

@@ -4,7 +4,7 @@
 
 ## 🎯 What This Is
 
-This is a **Claude-powered content engine** (agent skill) specifically built for Portkey AI's developer relations. Feed it a new model release, and it generates production-ready launch content across **7 formats** — all in Portkey's voice, with accurate SDK code, and optimized for each platform.
+This is a **Claude-powered content engine** (agent skill) specifically built for Portkey AI's developer relations. Feed it a new model release or a weekly plan, and it generates production-ready content across **7 formats** — all in Portkey's voice, with accurate SDK code, and optimized for each platform.
 
 ### The DevRel Value Proposition
 
@@ -19,39 +19,42 @@ This is a **Claude-powered content engine** (agent skill) specifically built for
 ## 📁 Project Structure
 
 ```
-portkey-content-engine/
-├── portkey-agent.md                   # Agent runner for individual models
+portkey-devrel-agent/
+├── HOW-TO-USE.md                      # ← Quick-reference trigger guide (start here)
+├── portkey-agent.md                   # Agent runner for individual model launches
 ├── weekly-plan-agent.md               # Agent runner for weekly plans
-├── DEVRAL-SKILL.md                    # Core instructions for model launches
+├── DEVRAL-SKILL.md                    # Core content generation instructions
 ├── README.md                          # This file
-├── weekly-plan-agents/
+├── weekly-plan/
 │   ├── WEEKLY-PLAN-SKILL.md           # Core instructions for weekly plans
-│   ├── plans/                         # Weekly content plans
-│   └── topics/                        # Weekly trending topics
+│   └── plans/                         # Weekly content plans (week-1.md, etc.)
 ├── templates/
-│   ├── cookbook-template.md           # Jupyter notebook cookbooks
-│   ├── tweet-thread-template.md       # X/Twitter threads
-│   ├── linkedin-post-template.md      # LinkedIn posts
-│   ├── technical-blog-template.md     # Deep-dive technical blogs
-│   ├── code-snippet-template.md       # Multi-language code snippets
-│   ├── coding-blog-template.md        # Tutorial-style coding blogs
-│   └── programming-guide-template.md  # Language integration guides
-└── output/
-    ├── {model-name}-launch/           # Generated model launch content
-    └── week-X/                        # Generated weekly content
+│   ├── cookbook-template.md
+│   ├── tweet-template.md
+│   ├── linkedin-post-template.md
+│   ├── technical-blog-template.md
+│   ├── code-snippet-template.md
+│   ├── coding-blog-template.md
+│   ├── programming-guide-template.md
+│   ├── snippet-image-template.html    # Dark theme code card
+│   └── snippet-image-template-v2.html # Light theme code card
+├── output/
+│   ├── {model-name}-launch/           # Generated model launch content
+│   └── week-X/                        # Generated weekly content
+└── dashboard/                         # Content preview dashboard (npm run dev)
 ```
 
-## 🛠 Content Types
+## 🛠 Content Types Generated
 
 | # | Type | Format | Platform |
 |---|------|--------|----------|
-| 1 | **Cookbooks** | `.ipynb` | GitHub, Docs |
-| 2 | **Tweet Threads** | `.md` | X/Twitter |
+| 1 | **Cookbooks** | `.ipynb` | GitHub, Docs, Colab |
+| 2 | **Tweets** | `.md` | X/Twitter |
 | 3 | **LinkedIn Posts** | `.md` | LinkedIn |
 | 4 | **Technical Blogs** | `.md` | Blog, Dev.to, Medium |
-| 5 | **Code Snippets** | `.md` | Docs, GitHub, Social |
-| 6 | **Coding Blogs** | `.md` | Blog, Dev.to |
-| 7 | **Programming Guides** | `.md` | Docs |
+| 5 | **Code Snippets** | `.md` + `.html` + `-v2.html` | Docs, GitHub, Social |
+| 6 | **Coding Tutorials** | `.md` | Blog, Dev.to |
+| 7 | **Python Guides** | `.md` | Docs |
 
 ## 📊 Content Buckets
 
@@ -66,68 +69,105 @@ portkey-content-engine/
 
 ## 🚀 How to Use
 
-### 1. Set up environment
-```bash
-export PORTKEY_API_KEY=your_portkey_key
-export OPENAI_API_KEY=your_openai_key
+> **See [`HOW-TO-USE.md`](./HOW-TO-USE.md) for the full quick-reference guide.**
+
+### Mode 1 — New Model Launch
+
+```
+@portkey-agent.md <model-id> using <provider>
 ```
 
-### 2. Choose your workflow
-The engine has two distinct pipelines:
-- **Individual Model Launches**: Generates 7-8 Tweet/Snippet pairs + blogs/cookbooks for a specific new model.
-- **Weekly Content Plans**: Generates a full week of scheduled content based on `weekly-plan-agents/plans/week-X.md`.
-
-### 3. Run the engine
-Open this project in an AI coding assistant (Cursor, Windsurf, AntiGravity, etc.) and use the appropriate shortcut prompt:
-
-**For a New Model Launch:**
-```text
-@portkey-agent.md Claude 3.5 Sonnet
+Examples:
 ```
-*(Replace `Claude 3.5 Sonnet` with the actual model you want to launch).*
+@portkey-agent.md qwen/qwen3.5-35b-a3b using openrouter
+@portkey-agent.md google/gemini-3.0-flash using openrouter
+@portkey-agent.md claude-sonnet-46 using anthropic
+@portkey-agent.md mistral/mistral-large-2 using openrouter
+```
 
-**For a Weekly Content Plan:**
-```text
+The agent researches the model automatically (context, speed, cost, benchmarks) and generates the full launch pack.
+
+### Mode 2 — Weekly Content Plan
+
+Just run the command with the week number — the agent creates the folder and generates all files automatically:
+
+```
 @weekly-plan-agent.md Week 1
 ```
-*(Replace `Week 1` with the target week).*
 
-AntiGravity will automatically read the shortcut trigger, set up its strict task checkboxes, and build the relevant files in isolation.
+```
+@weekly-plan-agent.md Week 2
+```
 
-### 4. Review & publish
-All generated content lands in `output/{model-name}-launch/` or `output/week-X/` organized by format.
+The agent reads the existing plan from `weekly-plan/plans/week-N.md`, creates `output/week-N/`, and populates it with all content types. No manual setup needed.
+
+### Output Structure (per launch)
+
+```
+output/{model-name}-launch/
+├── tweets/                    ← 4 tweet variations per feature
+├── snippets/                  ← .md + dark .html + light -v2.html
+├── cookbooks/                 ← .ipynb Jupyter notebooks
+├── blogs/technical/           ← deep-dive blog
+├── blogs/coding/              ← step-by-step tutorial
+├── linkedin/                  ← LinkedIn post
+├── guides/                    ← Python integration guide
+└── {model}-launch-content.csv ← dashboard-ready log
+```
+
+## 📦 Recent Model Launch Outputs
+
+| Model | Provider | Output Folder | Date |
+|-------|----------|--------------|------|
+| **Qwen3.5-35B-A3B** | OpenRouter | `output/qwen3.5-35b-a3b-launch/` | Feb 26, 2026 |
+| **Gemini 3.0 Flash Preview** | Google | `output/gemini-3-flash-preview-launch/` | Feb 2026 |
+
+### Qwen3.5-35B-A3B Launch (`output/qwen3.5-35b-a3b-launch/`)
+
+35B total / 3B active params · 173 tok/s · 262K context · $0.25/1M input via OpenRouter
+
+```
+├── tweets/        4 tweets  (Getting Started, Fallbacks, Observability, Load Balancing)
+├── snippets/     12 files   (4 topics × md + html + v2.html)
+├── cookbooks/     2 notebooks (Integration walkthrough + Agentic + Guardrails)
+├── blogs/         2 posts   (MoE Architecture deep-dive + Multilingual chatbot tutorial)
+├── linkedin/      1 post
+├── guides/        1 Python guide
+└── *.csv          Dashboard log (14 rows)
+```
+
+### Gemini 3.0 Flash Preview Launch (`output/gemini-3-flash-preview-launch/`)
+
+```
+├── tweets/
+├── snippets/
+├── cookbooks/
+├── blogs/
+└── *.csv
+```
 
 ## 🔑 Key Features
 
-- **7 content formats** from a single topic
+- **7 content formats** from a single trigger prompt
+- **Dual snippet themes** — dark (Dracula) + light code card HTML images
 - **Portkey SDK-accurate** code in every example
 - **Multi-language** snippets (Python, JavaScript, cURL)
-- **Platform-optimized** (character limits, hashtags, carousels)
-- **Brand-consistent** voice across all content
-- **Production-focused** messaging (reliability, observability, scale)
+- **Platform-optimized** (character limits, hashtags, LinkedIn structure)
+- **Brand-consistent** voice with 2026 milestones baked in
+- **Dashboard-compatible** CSV auto-generated for every launch
+- **Auto web-research** — model specs fetched, not guessed
 
-## 📦 Recent Outputs: Model Release Launch
+## 🏃 Dashboard
 
-The Content Engine successfully generated the following production-ready assets for a recent model release Launch:
+Preview all generated content in the local dashboard:
 
-```text
-output/new-model-release/
-├── blogs/
-│   ├── coding/
-│   │   └── 2-gpt53-agentic-blog.md
-│   └── technical/
-│       └── 1-opus-routing-blog.md
-├── cookbooks/
-│   └── 1-new-models-quickstart.ipynb
-├── snippets/
-│   ├── 1-opus-setup-snippets.html
-│   ├── 1-opus-setup-snippets.md
-│   ├── ... (8 snippets)
-└── tweets/
-    ├── 1-opus-launch-tweet.md
-    ├── 2-gpt53-tweet.md
-    └── ... (8 tweets)
+```bash
+cd dashboard
+npm install
+npm run dev
 ```
+
+Opens at `http://localhost:3000` (or similar). Pick a launch from the dropdown to browse all content types.
 
 ## 📚 Resources
 

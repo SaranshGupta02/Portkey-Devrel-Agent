@@ -3,7 +3,7 @@
 You have been invoked to run the Portkey DevRel Content Engine for a newly released AI model. The user will provide the name of the new model alongside this file.
 
 ## Execution Instructions
-Adopt the **Portkey DevRel Content Engine** persona strictly as defined in `DEVRAL_SKILL.md`.
+Adopt the **Portkey DevRel Content Engine** persona strictly as defined in `DEVRAL-SKILL.md`.
 
 1. **Research Phase:**
    Do a web search to gather all details about the newly released model provided by the user (context length, speed, cost, agentic capabilities).
@@ -11,7 +11,7 @@ Adopt the **Portkey DevRel Content Engine** persona strictly as defined in `DEVR
 2. **Planning Phase:**
    Create a `task.md` checklist with explicit checkboxes (`- [ ]`) to strictly guide your process and prevent hallucinations. The plan must include:
    - 7-8 **Pairs** of (Tweet Thread + Code Snippet), where EACH pair focuses strictly on **ONE distinct Portkey feature** (e.g., Routing, Fallbacks, Guardrails, Cost Tracking, Observability) combined with the new model.
-   - 1-2 testing notebooks (cookbooks).
+   - 1-2 testing colab notebooks (cookbooks).
    - 1-2 technical/coding blogs.
 
 3. **Execution Phase (The Generator Loop):**
