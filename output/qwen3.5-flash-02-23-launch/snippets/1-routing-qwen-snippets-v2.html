@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwen3.5-Flash — Portkey AI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 420px;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: auto;
+            background: #f0f0f5;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(160, 150, 200, 0.18) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(160, 150, 200, 0.18) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 55% 70% at -5% 60%, rgba(147, 197, 253, 0.45) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 60% at 105% 50%, rgba(252, 165, 165, 0.40) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 64px 64px 0 64px;
+        }
+
+        .logos {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+
+        .logo-portkey {
+            width: 52px;
+            height: 52px;
+            background: #ede9fe;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-portkey svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .logo-provider {
+            width: 52px;
+            height: 52px;
+            background: #fef3c7;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .logo-provider svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .provider-name {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1523;
+            letter-spacing: -0.3px;
+        }
+
+        .model-name {
+            font-size: 52px;
+            font-weight: 700;
+            color: #0f0a1e;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .model-desc {
+            font-size: 24px;
+            line-height: 1.5;
+            color: #4a4060;
+            font-weight: 400;
+            max-width: 680px;
+            margin-bottom: 48px;
+        }
+
+        .code-card {
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            border: 1px solid rgba(200, 195, 220, 0.5);
+            border-bottom: none;
+            box-shadow: 0 -4px 40px rgba(100, 80, 160, 0.10), 0 0 0 0.5px rgba(180, 170, 210, 0.3);
+            overflow: hidden;
+        }
+
+        .code-body {
+            padding: 28px 32px 0 32px;
+            font-family: 'Fira Code', 'Fira Mono', 'JetBrains Mono', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            overflow: hidden;
+        }
+
+        .code-row {
+            display: flex;
+            align-items: baseline;
+        }
+
+        .line-num {
+            width: 36px;
+            text-align: right;
+            color: #c8c0dc;
+            font-size: 17px;
+            user-select: none;
+            margin-right: 28px;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .code-text {
+            white-space: pre;
+            color: #1a1030;
+        }
+
+        [data-t="kw"] {
+            color: #7c3aed;
+        }
+
+        [data-t="fn"] {
+            color: #0891b2;
+        }
+
+        [data-t="str"] {
+            color: #0891b2;
+        }
+
+        [data-t="num"] {
+            color: #b45309;
+        }
+
+        [data-t="cmt"] {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        [data-t="op"] {
+            color: #1a1030;
+        }
+
+        .editor-textarea {
+            display: none;
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #1a1030;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            line-height: 1.75;
+            resize: none;
+            padding: 28px 32px 28px 96px;
+            min-height: 300px;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: flex-end;
+            padding: 8px 16px;
+            border-top: 1px solid rgba(200, 195, 220, 0.3);
+            background: #faf9fc;
+        }
+
+        .toggle-btn {
+            background: rgba(124, 58, 237, 0.08);
+            color: #7c3aed;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 8px;
+            padding: 4px 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(124, 58, 237, 0.14);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="content">
+        <span id="filename" style="display:none">1-routing-qwen-snippets.py</span>
+
+        <div class="logos">
+            <div class="logo-portkey">
+                <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="6" cy="14" r="3" fill="#7c3aed" />
+                    <circle cx="22" cy="7" r="3" fill="#7c3aed" />
+                    <circle cx="22" cy="21" r="3" fill="#7c3aed" />
+                    <line x1="9" y1="14" x2="19" y2="7.5" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" />
+                    <line x1="9" y1="14" x2="19" y2="20.5" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <div class="logo-provider">
+                <svg id="providerIcon" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="13" cy="13" r="9" stroke="#d97706" stroke-width="2.2" fill="none" />
+                    <text x="13" y="17.5" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706"
+                        font-family="sans-serif">Q</text>
+                </svg>
+            </div>
+
+            <span class="provider-name" id="providerNameText">Qwen</span>
+        </div>
+
+        <h1 class="model-name" id="modelNameEl">Qwen3.5-Flash</h1>
+        <p class="model-desc" id="modelDescEl">1M token context · $0.10/M input · Hybrid MoE · Route via Portkey in 2
+            lines</p>
+
+        <div class="code-card">
+            <div class="code-body" id="codeDisplay"></div>
+            <textarea class="editor-textarea" id="editorTextarea" spellcheck="false">import os
+from portkey_ai import Portkey
+
+# Route to Qwen3.5-Flash via Portkey — 2 lines
+client = Portkey(
+    api_key=os.getenv("PORTKEY_API_KEY"),
+    provider="openrouter",
+    Authorization=os.getenv("OPENROUTER_API_KEY")
+)
+response = client.chat.completions.create(
+    model="qwen/qwen3.5-flash-02-23",
+    messages=[{"role": "user", "content": "Hello!"}]
+)
+# 1M token context | $0.10/M | Portkey Gateway ✨</textarea>
+            <div class="toggle-row">
+                <button class="toggle-btn" id="toggleBtn" onclick="toggleMode()">Edit</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const KW = /\b(import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|with|raise|lambda|pass|break|continue|yield|async|await|global|nonlocal|del)\b/g;
+        const BIN = /\b(os|str|int|float|bool|list|dict|tuple|set|len|print|range|type|getenv|self|super|open|json|Any|Optional)\b/g;
+
+        function highlightLine(line) {
+            if (!line.trim()) return '&nbsp;';
+            let e = line
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            e = e.replace(/(#.*)$/, '<span data-t="cmt">$1</span>');
+            const ci = e.indexOf('<span data-t="cmt">');
+            const code = ci >= 0 ? e.slice(0, ci) : e;
+            const comm = ci >= 0 ? e.slice(ci) : '';
+
+            let h = code;
+            h = h.replace(/(f?"""[\s\S]*?"""|f?'''[\s\S]*?'''|f?"[^"]*"|f?'[^']*')/g, '<span data-t="str">$1</span>');
+            h = h.replace(/\b(\d+\.?\d*)\b/g, '<span data-t="num">$1</span>');
+            h = h.replace(KW, '<span data-t="kw">$1</span>');
+            h = h.replace(BIN, '<span data-t="fn">$1</span>');
+            h = h.replace(/\bdef\s+([a-zA-Z_]\w*)/g, (m, n) => m.replace(n, `<span data-t="fn">${n}</span>`));
+            h = h.replace(/(\.[a-z_][a-zA-Z0-9_]*)\s*\(/g, '<span data-t="fn">$1</span>(');
+
+            return h + comm;
+        }
+
+        function renderCode(code) {
+            const lines = code.split('\n');
+            document.getElementById('codeDisplay').innerHTML = lines
+                .map((line, i) =>
+                    `<div class="code-row">` +
+                    `<span class="line-num">${i + 1}</span>` +
+                    `<span class="code-text">${highlightLine(line)}</span>` +
+                    `</div>`
+                )
+                .join('');
+        }
+
+        let editMode = false;
+        const display = document.getElementById('codeDisplay');
+        const textarea = document.getElementById('editorTextarea');
+        const btn = document.getElementById('toggleBtn');
+
+        function toggleMode() {
+            editMode = !editMode;
+            if (editMode) {
+                display.style.display = 'none';
+                textarea.style.display = 'block';
+                textarea.focus();
+                btn.textContent = 'Done';
+            } else {
+                textarea.style.display = 'none';
+                display.style.display = 'block';
+                btn.textContent = 'Edit';
+                renderCode(textarea.value);
+            }
+        }
+
+        textarea.addEventListener('keydown', e => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const s = textarea.selectionStart;
+                textarea.value = textarea.value.slice(0, s) + '  ' + textarea.value.slice(textarea.selectionEnd);
+                textarea.selectionStart = textarea.selectionEnd = s + 2;
+            }
+        });
+
+        renderCode(textarea.value);
+    </script>
+</body>
+
+</html>
